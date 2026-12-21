@@ -1,0 +1,8 @@
+{
+  "name": "last-flag",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Arena"] }]
+}
