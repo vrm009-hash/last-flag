@@ -10,6 +10,8 @@ export class Arena extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.seen = new Map(); this.last = new Map(); this.pruned = 0;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS reacts(n INTEGER PRIMARY KEY AUTOINCREMENT, e TEXT, cc TEXT)");
     this.sql.exec(`CREATE TABLE IF NOT EXISTS voters(id TEXT PRIMARY KEY, pick TEXT);
       CREATE TABLE IF NOT EXISTS ips(ip TEXT PRIMARY KEY, n INTEGER);
       CREATE TABLE IF NOT EXISTS origins(cc TEXT, pick TEXT, n INTEGER, PRIMARY KEY(cc,pick));
@@ -37,7 +39,7 @@ export class Arena extends DurableObject {
         s.history.push({ day: s.day, a, b, va: t[a], vb: t[b], xa: away(a), xb: away(b), countries, win });
         s.queue = [...s.queue.slice(2), win];
       }
-      for (const n of ["voters", "ips", "origins", "spots"]) this.sql.exec(`DELETE FROM ${n}`);
+      for (const n of ["voters", "ips", "origins", "spots", "reacts"]) this.sql.exec(`DELETE FROM ${n}`);
     }
     s.day = day;
     await this.ctx.storage.put("s", s);
@@ -56,8 +58,26 @@ export class Arena extends DurableObject {
       totals: b ? this.totals(a, b) : {},
       origins: this.sql.exec("SELECT cc, SUM(CASE WHEN pick=? THEN n ELSE 0 END) va, SUM(CASE WHEN pick=? THEN n ELSE 0 END) vb FROM origins GROUP BY cc ORDER BY SUM(n) DESC", a, b || a).toArray(),
       spots: this.sql.exec("SELECT lat, lon, pick, n FROM spots ORDER BY n DESC LIMIT 800").toArray(),
-      history: s.history.slice(-30).reverse()
+      history: s.history.slice(-30).reverse(),
+      feed: this.sql.exec("SELECT e, cc FROM reacts ORDER BY n DESC LIMIT 8").toArray()
     };
+  }
+  ping(id) {
+    const now = Date.now();
+    this.seen.set(id, now);
+    if (now - this.pruned > 10000) {
+      this.pruned = now;
+      for (const [k, t] of this.seen) if (now - t > 90000) this.seen.delete(k);
+    }
+    return this.seen.size;
+  }
+  react(id, e, cc) {
+    if (!this.sql.exec("SELECT 1 FROM voters WHERE id=?", id).toArray().length) return { error: "Vote first, then react." };
+    if (Date.now() - (this.last.get(id) || 0) < 10000) return { error: "Wait a few seconds before reacting again." };
+    this.last.set(id, Date.now());
+    this.sql.exec("INSERT INTO reacts(e,cc) VALUES(?,?)", e, cc);
+    this.sql.exec("DELETE FROM reacts WHERE n <= (SELECT MAX(n) FROM reacts) - 50");
+    return { ok: true };
   }
   async vote({ day, pick, id, ip, cc, lat, lon }) {
     const s = await this.ctx.blockConcurrencyWhile(() => this.load());
@@ -110,6 +130,17 @@ export default {
       const res = json(out, out.error ? 409 : 200);
       res.headers.set("set-cookie", `v=${id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`);
       return res;
+    }
+    if (req.method === "POST" && (url.pathname === "/api/ping" || url.pathname === "/api/react")) {
+      if (req.headers.get("origin") !== url.origin) return json({ error: "Use the website." }, 403);
+      const body = await req.json().catch(() => ({}));
+      if (url.pathname === "/api/ping") return json({ online: await arena.ping(String(body?.id).slice(0, 40)) });
+      if (!["🔥", "😱", "💪", "🙏", "😂"].includes(body?.e)) return json({ error: "Bad request." }, 400);
+      const id = /(?:^|; )v=([a-f0-9-]{36})/.exec(req.headers.get("cookie") || "")?.[1] || "";
+      const cc = /^[A-Z]{2}$/.test(req.cf?.country) ? req.cf.country : "XX";
+      const out = await arena.react(id, body.e, cc);
+      cache.at = 0;
+      return json(out, out.error ? 429 : 200);
     }
     return new Response("Not found", { status: 404 });
   }
