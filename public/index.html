@@ -3,139 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Last Flag: two countries, one survives</title>
-<meta name="description" content="A daily game. Save one of two countries and see how the world voted.">
-<meta property="og:title" content="Last Flag: two countries, one survives">
-<meta property="og:description" content="Save one. The other goes home.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<title>Last Flag: save your country</title>
+<meta name="description" content="Two countries enter. Only one survives. Vote daily.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#1b1030;--panel:#271a42;--ink:#f6f0e4;--mute:#b4a8cc;--gold:#e8b84a;--rose:#e2607a}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
-main,header,footer{max-width:960px;margin:auto;padding:20px}
-header{display:flex;justify-content:space-between;font-weight:800;font-size:1.2rem}
-a{color:var(--gold)}
-h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1;text-align:center;margin:24px 0 8px}
-h2{margin:48px 0 12px;color:var(--gold)}
-.sub{text-align:center;color:var(--mute)}
-#duel{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0 16px}
-.side{background:var(--panel);border:2px solid #49356f;border-radius:20px;padding:16px;color:inherit;font:inherit;cursor:pointer;text-align:center}
-.side:hover:enabled,.side:focus-visible,.side.mine{border-color:var(--gold)}
-.side:disabled{cursor:default}
-.side img{width:100%;aspect-ratio:3/2;object-fit:contain}
-.side b{display:block;font-size:clamp(1.2rem,4vw,2rem);margin:8px 0}
-.pct{font-size:2.4rem;font-weight:800;color:var(--gold)}
-.meta{display:flex;justify-content:space-around;text-align:center;color:var(--mute);border-block:1px solid #49356f;padding:12px}
-.meta b{display:block;color:var(--ink);font-size:1.5rem;font-variant-numeric:tabular-nums}
-#msg{text-align:center;min-height:24px;margin:12px}
-#share{display:block;margin:auto;background:var(--gold);color:var(--bg);border:0;border-radius:99px;padding:12px 28px;font:800 1rem inherit;cursor:pointer}
-#share[hidden]{display:none}
-#cf{display:flex;justify-content:center}
-li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #3b2a5c}
-ol{padding:0;list-style:none}
-svg{width:100%;height:auto;background:var(--panel);border-radius:16px}
-footer{color:var(--mute);text-align:center;font-size:.9rem}
-.side{transition:transform .15s}.side:hover:enabled{transform:translateY(-4px)}
-.card{background:var(--panel);border-radius:20px;padding:20px}
-.bar{display:flex;height:14px;border-radius:9px;overflow:hidden;background:var(--rose);margin:12px 0}.bar i{background:var(--gold)}
-.split{display:flex;justify-content:space-between;gap:12px;font-weight:800}
-.tool{background:none;color:var(--ink);border:1px solid #6a54a0;border-radius:99px;padding:10px 18px;font:inherit;cursor:pointer;margin:0 8px 12px 0}
-.tool[aria-pressed=true]{background:var(--gold);color:var(--bg)}
-input.tool{width:100%;cursor:text}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{padding:10px 4px;border-bottom:1px solid #3b2a5c;text-align:right}th:first-child,td:first-child{text-align:left}
-#x{display:block;text-align:center;margin:12px}
-@media(prefers-reduced-motion:reduce){.side{transition:none}}
+:root{--ink:#17204d;--mute:#4f5a85;--a:#ff3d71;--b:#2563ff;--glass:#ffffffcc;--line:#17204d1a}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:linear-gradient(160deg,#c9f1ff,#fff6d6 45%,#ffd9e6) fixed;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;animation:drift 60s ease-in-out infinite alternate;scale:1.25}
+@keyframes drift{from{translate:-10% 0}to{translate:10% 0}}
+.dot{transform-box:fill-box;transform-origin:center;animation:ping 2.4s ease-out infinite}
+@keyframes ping{50%{transform:scale(2.2);opacity:.35}}
+header,main,footer{max-width:900px;margin:auto;padding:18px}
+header,h1,h2,h3,.name,.num{font-family:Unbounded,system-ui,sans-serif}
+header a{color:var(--b)}header{display:flex;justify-content:space-between;font-weight:900}a{color:var(--a)}
+h1{font-size:clamp(1.9rem,8vw,4.2rem);font-weight:900;text-align:center;line-height:1.15;margin-top:18px;text-shadow:0 4px 0 #ffd23f}
+h2{font-size:1.2rem;margin:44px 0 14px}.sub{text-align:center;color:var(--mute)}
+#duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0;position:relative}
+.side{--c:var(--a);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;min-height:330px;padding:20px 12px;border-radius:26px;border:1.5px solid var(--c);background:linear-gradient(170deg,#fff,#fff8ec);box-shadow:0 0 34px -12px var(--c),0 20px 40px #17204d22;color:inherit;font:inherit;cursor:pointer;transition:transform .2s}
+.side:nth-child(2){--c:var(--b)}.side:hover:enabled,.side.mine{transform:translateY(-6px);box-shadow:0 0 48px -6px var(--c)}
+.side svg{position:absolute;inset:8px 8px auto;width:calc(100% - 16px);height:230px;fill:var(--c);fill-opacity:.2;stroke:var(--c);stroke-width:1.2}
+.side img{position:relative;width:82%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;margin-top:40px;box-shadow:0 12px 26px #17204d40}
+.name{position:relative;font-size:clamp(1rem,4.4vw,1.8rem);font-weight:900;overflow-wrap:anywhere}
+.cta{position:relative;width:100%;background:var(--c);color:#fff;border-radius:99px;padding:14px 4px;font-weight:800;text-transform:uppercase}
+.num{position:relative;font-size:2.4rem;font-weight:900;color:var(--c)}
+.vs{position:absolute;left:50%;top:44%;translate:-50% -50%;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#ffd23f;color:#17204d;border:3px solid #fff;font:900 1rem Unbounded,sans-serif;box-shadow:0 6px 18px #17204d44;pointer-events:none}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--b)}.bar i{background:var(--a);transition:width .8s}
+#lead{text-align:center;font-weight:800;margin:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div,.card,table{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px}
+.stats div{padding:14px 2px;font-size:.8rem;color:var(--mute)}.stats b{display:block;color:var(--ink);font:600 1.15rem Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+.btn{display:inline-block;background:var(--glass);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:12px 22px;font:800 .95rem Manrope,sans-serif;text-decoration:none;cursor:pointer;margin:0 6px 10px 0}
+.btn[aria-pressed=true],#share{background:var(--a);color:#fff}
+input.btn{width:100%}#actions{text-align:center}.card{padding:18px}
+table{width:100%;border-spacing:0;padding:4px 14px;margin-bottom:12px}th,td{padding:10px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+ol{list-style:none;padding:0}li{padding:10px 0;border-bottom:1px solid var(--line)}
+#map{width:100%;background:var(--glass);border-radius:18px;border:1px solid var(--line)}
+footer{text-align:center;color:var(--mute);font-size:.85rem}
+.bit{position:fixed;top:-12px;width:9px;height:15px;animation:fall 2.2s ease-in forwards;pointer-events:none}
+@keyframes fall{to{translate:0 105vh;rotate:720deg}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><span>Last Flag</span><a href="#how">How to play</a></header>
+<svg id="bg" viewBox="0 0 960 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<header><span>LAST FLAG</span><a href="#how">How to play</a></header>
 <main>
-<h1>Only one stays.</h1>
-<p class="sub" id="day">Loading today’s match…</p>
+<h1>Who do you save?</h1>
+<p class="sub" id="day">Loading today’s battle…</p>
 <div id="duel"></div>
 <div id="cf"></div>
-<p id="msg" role="status"></p>
-<button id="share" hidden>Share my pick</button><a id="x" hidden target="_blank" rel="noopener">Share on X</a>
-<div class="meta"><div>Votes today<b id="votes">–</b></div><div>Closes in<b id="clock">–</b></div><div>Countries left<b id="left">–</b></div></div>
-<section id="latest" hidden><h2>Latest result</h2>
-<button class="tool" id="all" aria-pressed="true">All votes</button><button class="tool" id="away" aria-pressed="false">Without home votes</button>
-<div class="card"><h3 id="verdict"></h3><div class="bar"><i id="fill"></i></div><div class="split"><span id="ra"></span><span id="rb"></span></div><p class="sub" id="margin"></p></div></section>
-<h2>Votes by country</h2><input class="tool" id="q" type="search" placeholder="Search for a country" aria-label="Search for a country">
-<table><thead><tr><th>From</th><th id="ha"></th><th id="hb"></th></tr></thead><tbody id="origins"></tbody></table>
-<p class="sub" id="none"></p><button class="tool" id="more"></button>
-<h2>World map</h2><svg id="map" viewBox="0 0 960 500" role="img" aria-label="Map of approximate voting locations"></svg>
-<h2>Past results</h2><ol id="past"></ol>
-<h2 id="how">How to play</h2><p>Pick the country you want to keep. When the day ends at midnight UTC, the one with fewer votes is out and the winner returns later. The last country standing is champion.</p>
+<div class="bar" id="live" hidden><i id="livefill"></i></div>
+<p id="lead">One tap. One vote. No going back.</p>
+<p id="msg" class="sub" role="status"></p>
+<div id="actions" hidden><button class="btn" id="share">Rally your friends</button><a class="btn" id="x" target="_blank" rel="noopener">Share on X</a></div>
+<div class="stats"><div>Votes today<b id="votes">–</b></div><div>Time left<b id="clock">–</b></div><div>Countries left<b id="left">–</b></div></div>
+<section id="latest" hidden><h2>Latest result</h2><button class="btn" id="all" aria-pressed="true">All votes</button><button class="btn" id="away" aria-pressed="false">Without home votes</button><div class="card"><h3 id="verdict"></h3><p id="detail"></p></div></section>
+<h2>Live vote map</h2><svg id="map" viewBox="0 0 960 500" role="img" aria-label="Map of approximate voting locations"></svg>
+<h2>Votes by country</h2><input class="btn" id="q" type="search" placeholder="Search for a country" aria-label="Search for a country">
+<table><thead><tr><th>From</th><th id="ha"></th><th id="hb"></th></tr></thead><tbody id="origins"></tbody></table><button class="btn" id="more" hidden></button>
+<h2>Past battles</h2><ol id="past"></ol>
+<h2 id="how">How to play</h2><p>Save one country. At midnight UTC (5:30 am India time) the one with fewer votes is out. The winner returns later, until one champion is left.</p>
 </main>
-<footer>A game, not a real poll. No hate toward any country or its people. Locations are estimated from network data.</footer>
+<footer>A game, not a real poll. No hate toward any country or its people. Map shapes are illustrative and locations approximate.</footer>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const names=new Intl.DisplayNames(["en"],{type:"region"});
 const name=c=>c==="XX"?"Unknown":names.of(c);
-let S,token="",widget=null,busy=false,land,showAll=false,away=false;
+const num=n=>n.toLocaleString();
+let S,token="",widget=null,busy=false,land,shapes,iso={},key="",showAll=false,away=false;
 const mine=()=>{try{const v=JSON.parse(localStorage.getItem("vote"));return v&&v.day===S.day?v.pick:null}catch{return null}};
-
+const keep=p=>{try{localStorage.setItem("vote",JSON.stringify({day:S.day,pick:p}))}catch{}};
 async function load(){
   try{
-    const r=await fetch("/api/state");if(!r.ok)throw 0;
+    const r=await fetch("/api/state");if(!r.ok)throw new Error(r.status);
     S=await r.json();draw();
     if(S.sitekey&&widget===null)turnstileInit();
-  }catch{$("msg").textContent="Could not load. Retrying shortly."}
+  }catch(e){$("msg").textContent=`Connection problem (${e.message}). Retrying.`}
+}
+function outline(c){
+  const f=shapes&&shapes.find(x=>x.id===iso[c]);if(!f)return"";
+  let g=f.geometry;
+  if(g.type==="MultiPolygon"){
+    const parts=g.coordinates.map(p=>({type:"Polygon",coordinates:p})),max=Math.max(...parts.map(d3.geoArea));
+    g={type:"MultiPolygon",coordinates:parts.filter(p=>d3.geoArea(p)>max*.05).map(p=>p.coordinates)};
+  }
+  const proj=d3.geoMercator().rotate([-d3.geoCentroid(g)[0],0]).fitSize([200,200],g);
+  return`<svg viewBox="-4 -4 208 208" aria-hidden="true"><path d="${d3.geoPath(proj)(g)}"/></svg>`;
 }
 function draw(){
-  const p=mine(),total=Object.values(S.totals).reduce((x,y)=>x+y,0);
-  $("day").textContent=S.b?`Match ${S.number} of 194. Tap the country you want to save.`:`${name(S.a)} is the champion!`;
-  $("duel").replaceChildren(...[S.a,S.b].filter(Boolean).map(c=>{
-    const b=document.createElement("button");
-    b.className="side"+(p===c?" mine":"");b.disabled=!!p||!S.b;
-    b.innerHTML=`<img src="https://flagcdn.com/w640/${c.toLowerCase()}.png" alt=""><b>${name(c)}</b>`+(p&&total?`<span class="pct">${Math.round(S.totals[c]/total*100)}%</span>`:"");
-    b.onclick=()=>vote(c);return b}));
-  $("votes").textContent=total.toLocaleString();
-  $("left").textContent=S.left;
-  $("share").hidden=!p;
-  const row=(a,b)=>{const li=document.createElement("li");for(const t of[a,b]){const s=document.createElement("span");s.textContent=t;li.append(s)}return li};
-  $("x").hidden=!p;
-  if(p)$("x").href="https://x.com/intent/post?text="+encodeURIComponent(`I saved ${name(p)} on Last Flag. Who would you save? ${location.origin}`);
-  table();result();
-  $("past").replaceChildren(...(S.history.length?S.history.map(h=>row(`${h.day}: ${name(h.a)} vs ${name(h.b)}`,`${name(h.win)} survived`)):[row("The first result arrives after midnight UTC.","")]));
-  map();
+  const p=mine(),ta=S.totals[S.a]||0,tb=S.b?S.totals[S.b]||0:0,total=ta+tb,pa=total?Math.round(ta/total*100):50;
+  $("day").textContent=S.b?`Battle ${S.number} of 194`:`${name(S.a)} is the champion!`;
+  const k=[S.day,p,ta,tb,!!shapes].join();
+  if(k!==key){key=k;
+    $("duel").replaceChildren(...[S.a,S.b].filter(Boolean).map((c,i)=>{
+      const b=document.createElement("button");b.className="side"+(p===c?" mine":"");b.disabled=!!p||!S.b;
+      b.innerHTML=outline(c)+`<img src="https://flagcdn.com/w640/${c.toLowerCase()}.png" alt=""><span class="name">${name(c)}</span>`+(p?`<span class="num">${i?100-pa:pa}%</span>`:S.b?`<span class="cta">Save</span>`:"");
+      b.onclick=()=>vote(c);return b}));
+    if(S.b){const v=document.createElement("span");v.className="vs";v.textContent="VS";$("duel").append(v)}
+  }
+  $("live").hidden=$("actions").hidden=!p;
+  if(p){
+    $("livefill").style.width=pa+"%";
+    $("lead").textContent=ta===tb?"Dead level. Every vote counts.":`${name(ta>tb?S.a:S.b)} leads by ${num(Math.abs(ta-tb))}.`;
+    $("x").href="https://x.com/intent/post?text="+encodeURIComponent(`I saved ${name(p)} on Last Flag. Who would you save? ${location.origin}`);
+  }
+  $("votes").textContent=num(total);$("left").textContent=S.left;
+  const li=t=>{const e=document.createElement("li");e.textContent=t;return e};
+  $("past").replaceChildren(...(S.history.length?S.history.map(h=>li(`${h.day}: ${name(h.a)} vs ${name(h.b)}. ${name(h.win)} survived.`)):[li("The first result arrives after midnight UTC.")]));
+  table();result();maps();
 }
 function table(){
-  const q=$("q").value.trim().toLowerCase();
-  const found=S.origins.filter(o=>name(o.cc).toLowerCase().includes(q));
+  const q=$("q").value.trim().toLowerCase(),found=S.origins.filter(o=>name(o.cc).toLowerCase().includes(q));
   $("ha").textContent=name(S.a);$("hb").textContent=S.b?name(S.b):"";
   $("origins").replaceChildren(...found.slice(0,showAll||q?found.length:10).map(o=>{
-    const tr=document.createElement("tr");
-    for(const t of[name(o.cc)+(o.cc===S.a||o.cc===S.b?" (home)":""),o.va.toLocaleString(),S.b?o.vb.toLocaleString():""])tr.insertCell().textContent=t;
-    return tr}));
-  $("none").textContent=found.length?"":q?"No votes from a country with that name yet.":"No votes yet. Be the first.";
-  $("more").hidden=!!q||found.length<=10;
-  $("more").textContent=showAll?"Show top 10":`Show all ${found.length} countries`;
+    const tr=document.createElement("tr");for(const t of[name(o.cc),num(o.va),S.b?num(o.vb):""])tr.insertCell().textContent=t;return tr}));
+  $("more").hidden=!!q||found.length<=10;$("more").textContent=showAll?"Show top 10":`Show all ${found.length} countries`;
 }
 function result(){
   const h=S.history[0];$("latest").hidden=!h;if(!h)return;
-  const va=away?h.xa??0:h.va,vb=away?h.xb??0:h.vb,t=va+vb,pa=t?Math.round(va/t*100):50;
-  $("verdict").textContent=`${name(h.win)} survived match ${S.history.length}`;
-  $("fill").style.width=pa+"%";
-  $("ra").textContent=`${name(h.a)} ${va.toLocaleString()} (${t?pa:0}%)`;
-  $("rb").textContent=`${name(h.b)} ${vb.toLocaleString()} (${t?100-pa:0}%)`;
-  $("margin").textContent=`${Math.abs(va-vb).toLocaleString()} votes apart, ${t.toLocaleString()} counted`+(away?", home countries excluded.":".");
+  const va=away?h.xa??0:h.va,vb=away?h.xb??0:h.vb;
+  $("verdict").textContent=`${name(h.win)} survived`;
+  $("detail").textContent=`${name(h.a)} ${num(va)}, ${name(h.b)} ${num(vb)}`;
   $("all").setAttribute("aria-pressed",!away);$("away").setAttribute("aria-pressed",away);
 }
-$("q").oninput=()=>S&&table();
-$("more").onclick=()=>{showAll=!showAll;table()};
-$("all").onclick=()=>{away=false;result()};
-$("away").onclick=()=>{away=true;result()};
-function map(){
-  if(!land||!window.d3)return;
-  const proj=d3.geoNaturalEarth1().fitSize([960,500],{type:"Sphere"}),svg=d3.select("#map");
-  svg.selectAll("*").remove();
-  svg.append("path").attr("d",d3.geoPath(proj)(land)).attr("fill","#4a3775");
-  for(const s of S.spots){const[x,y]=proj([s.lon,s.lat]);
-    svg.append("circle").attr("cx",x).attr("cy",y).attr("r",Math.min(3+Math.sqrt(s.n),14)).attr("fill",s.pick===S.a?"#e8b84a":"#e2607a")}
+function maps(){
+  if(!land)return;
+  const proj=d3.geoNaturalEarth1().fitSize([960,500],{type:"Sphere"}),path=d3.geoPath(proj);
+  for(const id of["bg","map"]){
+    const svg=d3.select("#"+id);svg.selectAll("*").remove();
+    svg.append("path").attr("d",path(d3.geoGraticule10())).attr("fill","none").attr("stroke","#2563ff1a");
+    svg.append("path").attr("d",path(land)).attr("fill",id==="bg"?"#8fdcae66":"#8fdcae").attr("stroke","#1f9d6655").attr("stroke-width",.6);
+    (S?.spots||[]).slice(0,id==="bg"?150:800).forEach((s,i)=>{const[x,y]=proj([s.lon,s.lat]);
+      svg.append("circle").attr("class","dot").style("animation-delay",-(i%12)/5+"s").attr("cx",x).attr("cy",y).attr("r",Math.min(2.5+Math.sqrt(s.n)/2,9)).attr("fill",s.pick===S.a?"#ff3d71":"#2563ff")});
+  }
+}
+function party(){
+  navigator.vibrate?.(60);
+  for(let i=0;i<60;i++){const e=document.createElement("i");e.className="bit";
+    e.style.cssText=`left:${Math.random()*100}vw;background:${["#ff3d71","#2563ff","#ffd23f"][i%3]};animation-delay:${Math.random()/2}s`;
+    document.body.append(e);setTimeout(()=>e.remove(),3000)}
 }
 async function vote(pick){
   if(busy)return;
@@ -144,29 +153,36 @@ async function vote(pick){
   try{
     const r=await fetch("/api/vote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({day:S.day,pick,token})});
     const d=await r.json();
-    if(d.ok){try{localStorage.setItem("vote",JSON.stringify({day:S.day,pick}))}catch{}$("msg").textContent=`You saved ${name(pick)}.`}
-    else{$("msg").textContent=d.error;if(d.pick)try{localStorage.setItem("vote",JSON.stringify({day:S.day,pick:d.pick}))}catch{}}
+    if(d.ok){keep(pick);party();$("msg").textContent=`You saved ${name(pick)}!`}
+    else{$("msg").textContent=d.error;if(d.pick)keep(d.pick)}
   }catch{$("msg").textContent="Vote not sent. Try again."}
-  if(widget!==null&&window.turnstile){token="";turnstile.reset(widget)}
+  if(widget&&window.turnstile){token="";turnstile.reset(widget)}
   busy=false;load();
 }
 function turnstileInit(){
-  widget=undefined;
-  const s=document.createElement("script");
+  widget=undefined;const s=document.createElement("script");
   s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-  s.onload=()=>widget=turnstile.render("#cf",{sitekey:S.sitekey,theme:"dark",callback:t=>token=t,"expired-callback":()=>token=""});
+  s.onload=()=>widget=turnstile.render("#cf",{sitekey:S.sitekey,theme:"light",callback:t=>token=t,"expired-callback":()=>token=""});
   document.head.append(s);
 }
+$("q").oninput=()=>S&&table();
+$("more").onclick=()=>{showAll=!showAll;table()};
+$("all").onclick=()=>{away=false;result()};
+$("away").onclick=()=>{away=true;result()};
 $("share").onclick=async()=>{
-  const text=`I saved ${name(mine())} on Last Flag. ${location.origin}`;
-  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("msg").textContent="Copied."}}catch{}
+  const text=`I saved ${name(mine())}. Who would you save? ${location.origin}`;
+  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("msg").textContent="Link copied."}}catch{}
 };
-setInterval(()=>{const n=new Date(),s=Math.floor((86400000-n.getTime()%86400000)/1000);
-  $("clock").textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");
-  if(S&&S.day!==n.toISOString().slice(0,10)&&n.getUTCSeconds()%10===0)load()},1000);
-setInterval(()=>{if(!document.hidden)load()},30000);
+setInterval(()=>{const s=Math.floor((86400000-Date.now()%86400000)/1000);
+  $("clock").textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":")},1000);
+setInterval(()=>{if(!document.hidden)load()},15000);
 load();
-fetch("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json").then(r=>r.json()).then(w=>{land=topojson.feature(w,w.objects.land);if(S)map()}).catch(()=>{});
+const get=u=>fetch("https://cdn.jsdelivr.net/npm/"+u).then(r=>r.json());
+get("world-atlas@2.0.2/land-110m.json").then(w=>{land=topojson.feature(w,w.objects.land);maps()}).catch(()=>{});
+Promise.all([get("world-atlas@2.0.2/countries-50m.json"),get("i18n-iso-countries@7.11.0/codes.json")]).then(([w,codes])=>{
+  for(const c of codes)iso[c[0]]=c[2];
+  shapes=topojson.feature(w,w.objects.countries).features;if(S)draw();
+}).catch(()=>{});
 </script>
 </body>
 </html>
