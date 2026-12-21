@@ -45,6 +45,8 @@ footer{text-align:center;color:var(--mute);font-size:.85rem}
 @keyframes fall{to{translate:0 105vh;rotate:720deg}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 header{align-items:center}.brand{display:flex;align-items:center;gap:10px}
+.warn{margin-top:18px;text-align:center;font-weight:800;background:#ffd23f;color:#17204d;border-radius:16px;padding:12px;font-variant-numeric:tabular-nums}
+#reacts .btn{font-size:1.5rem}
 </style>
 </head>
 <body>
@@ -53,6 +55,7 @@ header{align-items:center}.brand{display:flex;align-items:center;gap:10px}
 <main>
 <h1>Who do you save?</h1>
 <p class="sub" id="day">Loading today’s battle…</p>
+<p class="warn">⚠️ One of these countries gets eliminated in <b id="clock2">–</b></p>
 <div id="duel"></div>
 <div id="cf"></div>
 <div class="bar" id="live" hidden><i id="livefill"></i></div>
@@ -60,6 +63,8 @@ header{align-items:center}.brand{display:flex;align-items:center;gap:10px}
 <p id="msg" class="sub" role="status"></p>
 <div id="actions" hidden><button class="btn" id="share">Rally your friends</button><a class="btn" id="x" target="_blank" rel="noopener">Share on X</a></div>
 <div class="stats"><div>Votes today<b id="votes">–</b></div><div>Time left<b id="clock">–</b></div><div>Countries left<b id="left">–</b></div></div>
+<h2>Live dashboard</h2><div class="stats"><div id="na">Side one<b>–</b></div><div id="nb">Side two<b>–</b></div><div>Online now<b id="online">–</b></div></div>
+<h2>Reactions</h2><div id="reacts"></div><ol id="feed"></ol>
 <section id="latest" hidden><h2>Latest result</h2><button class="btn" id="all" aria-pressed="true">All votes</button><button class="btn" id="away" aria-pressed="false">Without home votes</button><div class="card"><h3 id="verdict"></h3><p id="detail"></p></div></section>
 <h2>Live vote map</h2><svg id="map" viewBox="0 0 960 500" role="img" aria-label="Map of approximate voting locations"></svg>
 <h2>Votes by country</h2><input class="btn" id="q" type="search" placeholder="Search for a country" aria-label="Search for a country">
@@ -115,6 +120,8 @@ function draw(){
   $("votes").textContent=num(total);$("left").textContent=S.left;
   const li=t=>{const e=document.createElement("li");e.textContent=t;return e};
   $("past").replaceChildren(...(S.history.length?S.history.map(h=>li(`${h.day}: ${name(h.a)} vs ${name(h.b)}. ${name(h.win)} survived.`)):[li("The first result arrives after midnight UTC.")]));
+  for(const[id,c,n]of[["na",S.a,ta],["nb",S.b,tb]]){const b=document.createElement("b");b.textContent=p?num(n):"🔒 Vote";$(id).replaceChildren(c?name(c):"",b)}
+  $("feed").replaceChildren(...(S.feed?.length?S.feed.map(f=>li(`${f.e} from ${name(f.cc)}`)):[li("No reactions yet. Vote, then be the first.")]));
   table();result();maps();
 }
 function table(){
@@ -167,6 +174,14 @@ function turnstileInit(){
   s.onload=()=>widget=turnstile.render("#cf",{sitekey:S.sitekey,theme:"light",callback:t=>token=t,"expired-callback":()=>token=""});
   document.head.append(s);
 }
+for(const e of["🔥","😱","💪","🙏","😂"]){
+  const b=document.createElement("button");b.className="btn";b.textContent=e;
+  b.onclick=async()=>{try{const d=await(await fetch("/api/react",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({e})})).json();$("msg").textContent=d.error||"Reaction sent.";if(d.error)alert(d.error);load()}catch{alert("Reaction not sent. Try again.")}};
+  $("reacts").append(b);
+}
+const me=Math.random().toString(36).slice(2);
+async function ping(){if(document.hidden)return;try{const d=await(await fetch("/api/ping",{method:"POST",body:JSON.stringify({id:me})})).json();$("online").textContent=num(d.online)}catch{}}
+ping();setInterval(ping,60000);
 $("q").oninput=()=>S&&table();
 $("more").onclick=()=>{showAll=!showAll;table()};
 $("all").onclick=()=>{away=false;result()};
@@ -176,7 +191,7 @@ $("share").onclick=async()=>{
   try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("msg").textContent="Link copied."}}catch{}
 };
 setInterval(()=>{const s=Math.floor((86400000-Date.now()%86400000)/1000);
-  $("clock").textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":")},1000);
+  $("clock").textContent=[s/3600,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,"0")).join(":");$("clock2").textContent=$("clock").textContent},1000);
 setInterval(()=>{if(!document.hidden)load()},15000);
 load();
 const get=u=>fetch("https://cdn.jsdelivr.net/npm/"+u).then(r=>r.json());
